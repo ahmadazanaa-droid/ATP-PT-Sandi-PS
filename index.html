@@ -309,40 +309,94 @@
 
   <!-- TOP FLOATING ACTION TOOLBAR (HIDDEN ON PRINT) -->
   <div class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
         <div class="px-2.5 py-1 rounded-md bg-gradient-to-r from-[#0088CC] to-[#009944] text-white font-extrabold text-xs shadow">
           ATP
         </div>
         <div>
-          <h1 class="text-xs sm:text-sm font-bold leading-tight">ATP Fiber Optic — PT. Sandi Prayitno Sentosa × RAIA GRID</h1>
-          <p class="text-[10.5px] text-slate-400">Status PASS/FAIL otomatis • Mendukung Print/Save PDF &amp; Export Excel (.xlsx) dengan rumus aktif.</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xs sm:text-sm font-bold leading-tight">ATP Fiber Optic — PT. Sandi Prayitno Sentosa × RAIA GRID</h1>
+            <span id="saveIndicator" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-medium">
+              ✓ Tersimpan otomatis
+            </span>
+          </div>
+          <p class="text-[10px] text-slate-400">Draft aktif: <strong id="activeProjectLabel" class="text-slate-200">Draft Baru</strong></p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button onclick="document.getElementById('logo-sandi-input').click()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium transition flex items-center gap-1" title="Ganti Logo Kiri">
-          <span>🏢</span> Logo Kiri
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Multi-Project Manager & JSON Backup Controls -->
+        <button onclick="openProjectModal()" class="px-2.5 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow transition flex items-center gap-1" title="Lihat, buka, atau buat project baru">
+          <span>📁</span> Daftar Project (<span id="projectCountBadge">1</span>)
         </button>
-        <button onclick="document.getElementById('logo-raia-input').click()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium transition flex items-center gap-1" title="Ganti Logo Kanan">
-          <span>🌐</span> Logo Kanan
+        <button onclick="exportProjectJson()" class="px-2.5 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold shadow transition flex items-center gap-1" title="Unduh file cadangan .json ke komputer/HP">
+          <span>💾</span> Save Draft (.json)
         </button>
-        <button onclick="resetForm()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-rose-900/60 border border-slate-600 hover:border-rose-500 text-[11px] font-medium transition flex items-center gap-1">
-          <span>🔄</span> Reset Form
+        <button onclick="document.getElementById('import-json-input').click()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold transition flex items-center gap-1" title="Buka kembali file .json yang pernah disimpan">
+          <span>📂</span> Load Draft
         </button>
-        <button onclick="exportToExcel()" class="px-3.5 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
-          <span>📊</span> Export Excel (.xlsx)
+
+        <span class="hidden sm:inline text-slate-600">|</span>
+
+        <button onclick="document.getElementById('logo-sandi-input').click()" class="px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium transition" title="Ganti Logo Kiri">
+          🏢 Logo Kiri
         </button>
-        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-md bg-green-600 hover:bg-green-500 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
-          <span>🖨️</span> Print / Save PDF
+        <button onclick="document.getElementById('logo-raia-input').click()" class="px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium transition" title="Ganti Logo Kanan">
+          🌐 Logo Kanan
+        </button>
+        <button onclick="exportToExcel()" class="px-3 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-md transition flex items-center gap-1">
+          <span>📊</span> Excel (.xlsx)
+        </button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-md bg-green-600 hover:bg-green-500 text-white text-xs font-bold shadow-md transition flex items-center gap-1">
+          <span>🖨️</span> Print / PDF
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Hidden File Inputs for Company Logos -->
+  <!-- Hidden File Inputs -->
   <input type="file" id="logo-sandi-input" accept="image/*" class="hidden" onchange="updateCompanyLogo(this, 'sandi')">
   <input type="file" id="logo-raia-input" accept="image/*" class="hidden" onchange="updateCompanyLogo(this, 'raia')">
+  <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importProjectJson(this)">
+
+  <!-- MULTI-PROJECT MANAGER MODAL (HIDDEN ON PRINT) -->
+  <div id="projectModal" class="no-print fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 max-w-2xl w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold">📁 Daftar Project &amp; Arsip Draft ATP</h2>
+          <p class="text-[11px] text-slate-400">Tersimpan otomatis di penyimpanan lokal browser perangkat ini.</p>
+        </div>
+        <button onclick="closeProjectModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200">
+          <button onclick="createNewBlankProject()" class="px-3 py-1.5 rounded-lg bg-[#0088CC] hover:bg-sky-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <span>➕</span> Buat Project / Site Baru
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="exportProjectJson()" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold transition">
+              💾 Backup Project Aktif (.json)
+            </button>
+            <button onclick="document.getElementById('import-json-input').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+              📂 Import File (.json)
+            </button>
+          </div>
+        </div>
+
+        <div id="projectListContainer" class="max-h-80 overflow-y-auto space-y-2 pr-1">
+          <!-- Project items populated via JS -->
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-500">
+        <span>Tips: Gunakan tombol <strong>Save Draft (.json)</strong> untuk arsip di Google Drive.</span>
+        <button onclick="closeProjectModal()" class="px-3 py-1 rounded bg-slate-800 text-white font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Custom Non-Blocking Toast Notification -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-lg shadow-xl border border-slate-600 transform translate-y-20 opacity-0 transition-all duration-300">
@@ -433,7 +487,7 @@
             <td class="label-cell">Site ID / Site Name</td>
             <td><input type="text" id="siteId" class="form-input font-semibold" placeholder="Kode Site &amp; Nama Site..."></td>
             <td class="label-cell">Tanggal Pengujian</td>
-            <td><input type="text" id="testDate" class="form-input font-semibold" value="05 Desember 2026"></td>
+            <td><input type="text" id="testDate" class="form-input font-semibold" value="11 Desember 2026"></td>
           </tr>
           <tr>
             <td class="label-cell">Core Assignment</td>
@@ -445,7 +499,7 @@
         <div class="grid grid-cols-5 border border-slate-700 bg-slate-50 text-[9.5px]">
           <div class="p-1 border-r border-slate-400">
             <div class="font-bold text-slate-600 text-[8.5px] uppercase">Panjang Kabel (m)</div>
-            <input type="text" id="volCable" class="form-input font-extrabold text-slate-900 text-center mt-0.5" placeholder="0 m">
+            <input type="text" id="volCable" oninput="syncCableLengthFromAbd()" class="form-input font-extrabold text-slate-900 text-center mt-0.5" placeholder="0">
           </div>
           <div class="p-1 border-r border-slate-400">
             <div class="font-bold text-slate-600 text-[8.5px] uppercase">Tiang Baru (btg)</div>
@@ -471,10 +525,11 @@
         <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
           <div class="section-header flex-1">B. PENGUKURAN OTDR (SPLICE LOSS &amp; JARAK) + FOTO TRACE</div>
           
-          <!-- Info Alat OTDR -->
-          <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded-sm text-[9.5px]">
-            <span class="font-bold text-slate-700">Alat OTDR:</span>
-            <input type="text" id="otdrToolInfo" class="form-input w-36 font-semibold" value="Yokogawa / Cal. Valid">
+          <!-- Jarak Kabel (Km) - Otomatis dari Panjang Kabel ABD / Bisa diedit -->
+          <div class="flex items-center gap-1 bg-sky-50 border border-sky-300 px-1.5 py-0.5 rounded-sm text-[9.5px]">
+            <span class="font-bold text-slate-700">Jarak Kabel:</span>
+            <input type="number" step="0.001" id="otdrDistanceKm" oninput="syncDistanceToOpm()" class="form-input w-20 text-center font-extrabold text-[#0088CC]" placeholder="0.000">
+            <span class="font-bold text-slate-700">Km</span>
           </div>
 
           <!-- Reference Max Splice Loss (dB) -->
@@ -492,14 +547,11 @@
         <table class="atp-table mb-1" id="otdr-table">
           <thead>
             <tr>
-              <th style="width: 7%;">Tube</th>
-              <th style="width: 7%;">Core</th>
-              <th style="width: 14%;">Warna</th>
-              <th style="width: 13%;">Jarak (Km)</th>
-              <th style="width: 14%;">OTDR A–B (dB)</th>
-              <th style="width: 14%;">OTDR B–A (dB)</th>
-              <th style="width: 14%;">Average (dB)</th>
-              <th style="width: 13%;">Status</th>
+              <th style="width: 12%;">Core</th>
+              <th style="width: 22%;">OTDR A–B (dB)</th>
+              <th style="width: 22%;">OTDR B–A (dB)</th>
+              <th style="width: 22%;">Average (dB)</th>
+              <th style="width: 18%;">Status</th>
               <th class="no-print" style="width: 4%;"></th>
             </tr>
           </thead>
@@ -515,14 +567,14 @@
         <div class="border border-slate-400 rounded-sm p-1.5 bg-white">
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5 pb-1 border-b border-slate-200">
             <div class="text-[9.5px] font-bold text-slate-700">
-              Dokumentasi Trace OTDR (<span id="otdr-photo-count">2</span> / 48 Slot)
+              Dokumentasi Trace OTDR (<span id="otdr-photo-count">2</span> Slot)
             </div>
             <div class="no-print flex items-center gap-1.5">
               <input type="file" id="otdr-bulk-input" accept="image/*" multiple class="hidden" onchange="handleBulkOtdrUpload(this)">
               <button type="button" onclick="document.getElementById('otdr-bulk-input').click()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[9.5px] font-semibold transition" title="Pilih banyak file gambar OTDR sekaligus">
                 📂 Upload Banyak Sekaligus
               </button>
-              <button type="button" onclick="addOtdrPhotoCard()" class="px-2 py-0.5 rounded bg-[#0088CC] hover:bg-sky-700 text-white text-[9.5px] font-semibold transition">
+              <button type="button" onclick="addOtdrPhotoCard(); triggerAutoSave();" class="px-2 py-0.5 rounded bg-[#0088CC] hover:bg-sky-700 text-white text-[9.5px] font-semibold transition">
                 + Tambah Dokumentasi OTDR
               </button>
             </div>
@@ -565,12 +617,12 @@
           </tbody>
         </table>
 
-        <!-- Final Conclusion Radio Bar -->
+        <!-- Final Conclusion Radio Bar (Dikosongkan agar diisi manual setelah print) -->
         <div class="border border-slate-800 bg-slate-50 px-2 py-1 rounded-sm flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[9.5px]">
           <span class="font-extrabold text-slate-900 uppercase">Kesimpulan Akhir:</span>
           <div class="flex items-center gap-3.5">
             <label class="flex items-center gap-1 cursor-pointer font-bold text-[#009944]">
-              <input type="radio" name="atp_status" value="ACCEPTED" checked class="w-3 h-3 accent-[#009944]">
+              <input type="radio" name="atp_status" value="ACCEPTED" class="w-3 h-3 accent-[#009944]">
               <span>ACCEPTED</span>
             </label>
             <label class="flex items-center gap-1 cursor-pointer font-bold text-amber-600">
@@ -695,25 +747,26 @@
         <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
           <div class="section-header flex-1" style="border-left-color: #009944;">D. LAPORAN PENGUKURAN OPM (OPTICAL POWER METER)</div>
 
-          <!-- Info Alat OPM/OLS -->
-          <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded-sm text-[9.5px]">
-            <span class="font-bold text-slate-700">Alat OPM/OLS:</span>
-            <input type="text" id="opmToolInfo" class="form-input w-32 font-semibold" value="Joinwit / Cal. Valid">
+          <!-- Total Panjang Kabel (Otomatis ngelink dari Panjang Kabel ABD / OTDR) -->
+          <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-400 px-1.5 py-0.5 rounded-sm text-[9.5px]">
+            <span class="font-bold text-slate-700">Total Panjang Kabel:</span>
+            <input type="number" step="0.001" id="opmCableLengthKm" oninput="syncDistanceFromOpm()" class="form-input w-20 text-center font-extrabold text-[#009944]" placeholder="0.000">
+            <span class="font-bold text-slate-700">Km</span>
           </div>
 
           <!-- Wavelength Selector -->
           <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded-sm text-[9.5px]">
             <span class="font-bold text-slate-700">λ:</span>
-            <select id="opmWavelength" class="bg-transparent font-bold text-[#0088CC] outline-none cursor-pointer">
+            <select id="opmWavelength" onchange="updateOpmBudgetFromLength()" class="bg-transparent font-bold text-[#0088CC] outline-none cursor-pointer">
               <option value="1310 nm">1310 nm</option>
               <option value="1550 nm" selected>1550 nm</option>
             </select>
           </div>
 
-          <!-- Max Loss Reference Input -->
+          <!-- Max Loss Reference Input (Otomatis terhitung dari panjang kabel, tetap bisa diedit manual) -->
           <div class="flex items-center gap-1 bg-amber-50 border border-amber-400 px-1.5 py-0.5 rounded-sm text-[9.5px]">
             <span class="font-bold text-slate-700">Max Loss Ref:</span>
-            <input type="number" step="0.05" id="opmRefLimit" value="1.50" oninput="recalcAllOpm()" class="w-12 bg-amber-200 border border-amber-500 rounded-xs text-center font-extrabold text-slate-900 text-[10px] px-0.5">
+            <input type="number" step="0.01" id="opmRefLimit" value="1.50" oninput="recalcAllOpm()" class="w-12 bg-amber-200 border border-amber-500 rounded-xs text-center font-extrabold text-slate-900 text-[10px] px-0.5">
             <span class="font-bold text-slate-700">dB</span>
           </div>
 
@@ -725,13 +778,11 @@
         <table class="atp-table mb-1" id="opm-table">
           <thead>
             <tr>
-              <th style="width: 8%;">Tube</th>
-              <th style="width: 8%;">Core</th>
-              <th style="width: 16%;">Warna</th>
-              <th style="width: 17%;">Tx Power (dBm)</th>
-              <th style="width: 17%;">Rx Power (dBm)</th>
-              <th style="width: 17%;">Total Loss (dB)</th>
-              <th style="width: 13%;">Status</th>
+              <th style="width: 12%;">Core</th>
+              <th style="width: 22%;">Tx Power (dBm)</th>
+              <th style="width: 22%;">Rx Power (dBm)</th>
+              <th style="width: 22%;">Total Loss (dB)</th>
+              <th style="width: 18%;">Status</th>
               <th class="no-print" style="width: 4%;"></th>
             </tr>
           </thead>
@@ -748,7 +799,7 @@
       <div class="mb-2.5">
         <div class="flex items-center justify-between mb-1">
           <div class="section-header flex-1">E. DOKUMENTASI FOTO LAYAR OPM</div>
-          <button onclick="addOpmPhotoCard()" class="no-print ml-2 px-2 py-0.5 rounded bg-[#0088CC] hover:bg-sky-700 text-white text-[9.5px] font-semibold transition">
+          <button onclick="addOpmPhotoCard(); triggerAutoSave();" class="no-print ml-2 px-2 py-0.5 rounded bg-[#0088CC] hover:bg-sky-700 text-white text-[9.5px] font-semibold transition">
             + Tambah Foto OPM
           </button>
         </div>
@@ -776,7 +827,7 @@
             <tr>
               <td class="text-center font-bold">1</td>
               <td class="font-medium">Terminasi &amp; Pigtail di OTB / ODP</td>
-              <td class="text-center"><input type="radio" name="vis_1" value="OK" checked class="w-3.5 h-3.5 accent-[#009944]"></td>
+              <td class="text-center"><input type="radio" name="vis_1" value="OK" class="w-3.5 h-3.5 accent-[#009944]"></td>
               <td class="text-center"><input type="radio" name="vis_1" value="NOK" class="w-3.5 h-3.5 accent-rose-600"></td>
               <td class="text-center"><input type="radio" name="vis_1" value="N/A" class="w-3.5 h-3.5 accent-slate-600"></td>
               <td><input type="text" class="form-input" value="Rapi, bending radius aman"></td>
@@ -784,7 +835,7 @@
             <tr>
               <td class="text-center font-bold">2</td>
               <td class="font-medium">Labeling Kabel &amp; Port OTB / ODP</td>
-              <td class="text-center"><input type="radio" name="vis_2" value="OK" checked class="w-3.5 h-3.5 accent-[#009944]"></td>
+              <td class="text-center"><input type="radio" name="vis_2" value="OK" class="w-3.5 h-3.5 accent-[#009944]"></td>
               <td class="text-center"><input type="radio" name="vis_2" value="NOK" class="w-3.5 h-3.5 accent-rose-600"></td>
               <td class="text-center"><input type="radio" name="vis_2" value="N/A" class="w-3.5 h-3.5 accent-slate-600"></td>
               <td><input type="text" class="form-input" value="Label terpasang jelas"></td>
@@ -792,7 +843,7 @@
             <tr>
               <td class="text-center font-bold">3</td>
               <td class="font-medium">Ketinggian &amp; Kerapian Tarikan Kabel</td>
-              <td class="text-center"><input type="radio" name="vis_3" value="OK" checked class="w-3.5 h-3.5 accent-[#009944]"></td>
+              <td class="text-center"><input type="radio" name="vis_3" value="OK" class="w-3.5 h-3.5 accent-[#009944]"></td>
               <td class="text-center"><input type="radio" name="vis_3" value="NOK" class="w-3.5 h-3.5 accent-rose-600"></td>
               <td class="text-center"><input type="radio" name="vis_3" value="N/A" class="w-3.5 h-3.5 accent-slate-600"></td>
               <td><input type="text" class="form-input" value="Sesuai standar ketinggian aman"></td>
@@ -800,7 +851,7 @@
             <tr>
               <td class="text-center font-bold">4</td>
               <td class="font-medium">Slack Cable &amp; Clamp / Aksesoris Tiang</td>
-              <td class="text-center"><input type="radio" name="vis_4" value="OK" checked class="w-3.5 h-3.5 accent-[#009944]"></td>
+              <td class="text-center"><input type="radio" name="vis_4" value="OK" class="w-3.5 h-3.5 accent-[#009944]"></td>
               <td class="text-center"><input type="radio" name="vis_4" value="NOK" class="w-3.5 h-3.5 accent-rose-600"></td>
               <td class="text-center"><input type="radio" name="vis_4" value="N/A" class="w-3.5 h-3.5 accent-slate-600"></td>
               <td><input type="text" class="form-input" value="Gulungan slack rapi &amp; kencang"></td>
@@ -808,7 +859,7 @@
             <tr>
               <td class="text-center font-bold">5</td>
               <td class="font-medium">Pondasi &amp; Posisi Tiang / Closure</td>
-              <td class="text-center"><input type="radio" name="vis_5" value="OK" checked class="w-3.5 h-3.5 accent-[#009944]"></td>
+              <td class="text-center"><input type="radio" name="vis_5" value="OK" class="w-3.5 h-3.5 accent-[#009944]"></td>
               <td class="text-center"><input type="radio" name="vis_5" value="NOK" class="w-3.5 h-3.5 accent-rose-600"></td>
               <td class="text-center"><input type="radio" name="vis_5" value="N/A" class="w-3.5 h-3.5 accent-slate-600"></td>
               <td><input type="text" class="form-input" value="Tiang tegak, pondasi cor baik"></td>
@@ -914,7 +965,7 @@
       <div>
         <div class="flex items-center justify-between mb-1">
           <div class="section-header flex-1">H. DOKUMENTASI LAPANGAN (GEOTAG)</div>
-          <button onclick="addPhotoCard()" class="no-print ml-2 px-2 py-0.5 rounded bg-[#009944] hover:bg-emerald-700 text-white text-[9.5px] font-semibold transition">
+          <button onclick="addPhotoCard(); triggerAutoSave();" class="no-print ml-2 px-2 py-0.5 rounded bg-[#009944] hover:bg-emerald-700 text-white text-[9.5px] font-semibold transition">
             + Tambah Slot Foto
           </button>
         </div>
@@ -933,50 +984,25 @@
   </div>
 
   <script>
-    // Indonesian Fiber Optic Color Standard (1-12)
-    const fiberColors = {
-      1: 'Biru',
-      2: 'Oranye',
-      3: 'Hijau',
-      4: 'Coklat',
-      5: 'Abu-abu',
-      6: 'Putih',
-      7: 'Merah',
-      8: 'Hitam',
-      9: 'Kuning',
-      10: 'Violet',
-      11: 'Pink',
-      12: 'Tosca'
-    };
-
-    function getFiberColorByCore(coreVal) {
-      const num = parseInt(coreVal, 10);
-      if (isNaN(num) || num < 1) return '';
-      const index = ((num - 1) % 12) + 1;
-      return fiberColors[index] || '';
-    }
-
-    // 6 Default Empty OTDR Rows (Tube 1, Cores 1-6)
+    // Default Empty Rows & Slots Templates
     const initialOtdrRows = [
-      { tube: '1', core: '1', dist: '', ab: '', ba: '' },
-      { tube: '1', core: '2', dist: '', ab: '', ba: '' },
-      { tube: '1', core: '3', dist: '', ab: '', ba: '' },
-      { tube: '1', core: '4', dist: '', ab: '', ba: '' },
-      { tube: '1', core: '5', dist: '', ab: '', ba: '' },
-      { tube: '1', core: '6', dist: '', ab: '', ba: '' }
+      { core: '1', ab: '', ba: '' },
+      { core: '2', ab: '', ba: '' },
+      { core: '3', ab: '', ba: '' },
+      { core: '4', ab: '', ba: '' },
+      { core: '5', ab: '', ba: '' },
+      { core: '6', ab: '', ba: '' }
     ];
 
-    // 6 Default Empty OPM Rows (Tube 1, Cores 1-6)
     const initialOpmRows = [
-      { tube: '1', core: '1', tx: '', rx: '' },
-      { tube: '1', core: '2', tx: '', rx: '' },
-      { tube: '1', core: '3', tx: '', rx: '' },
-      { tube: '1', core: '4', tx: '', rx: '' },
-      { tube: '1', core: '5', tx: '', rx: '' },
-      { tube: '1', core: '6', tx: '', rx: '' }
+      { core: '1', tx: '', rx: '' },
+      { core: '2', tx: '', rx: '' },
+      { core: '3', tx: '', rx: '' },
+      { core: '4', tx: '', rx: '' },
+      { core: '5', tx: '', rx: '' },
+      { core: '6', tx: '', rx: '' }
     ];
 
-    // 4 Default OPM Photo Captions (2x2 grid)
     const initialOpmPhotos = [
       '1. Foto Layar OPM — Core 01',
       '2. Foto Layar OPM — Core 02',
@@ -984,7 +1010,6 @@
       '4. Foto Layar OPM — Core 04'
     ];
 
-    // 6 Default Geotag Field Photo Slots (2 columns x 3 rows)
     const fieldCategories = [
       'Foto OTB / ODP',
       'Foto Terminasi & Labeling',
@@ -1003,10 +1028,627 @@
       { category: 'Foto Joint Closure', caption: 'Joint closure terpasang & tertutup rapat' }
     ];
 
+    let otdrPhotoCounter = 0;
     let opmPhotoCounter = 0;
     let fieldPhotoCounter = 0;
+    let customSandiLogo = null;
+    let customRaiaLogo = null;
 
-    // Toast notification helper
+    // =========================================================================
+    // MULTI-PROJECT DATABASE (INDEXEDDB) & JSON BACKUP ENGINE
+    // =========================================================================
+    const DB_NAME = 'ATP_SPS_RAIA_DB';
+    const DB_VERSION = 1;
+    const STORE_PROJECTS = 'projects';
+    const STORE_META = 'meta';
+
+    let dbInstance = null;
+    let currentProjectId = null;
+    let autoSaveTimer = null;
+    let isRestoringState = false;
+
+    function openAtpDb() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_PROJECTS)) {
+            db.createObjectStore(STORE_PROJECTS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function dbGetAllProjects() {
+      const db = await openAtpDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readonly');
+        const req = tx.objectStore(STORE_PROJECTS).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetProject(id) {
+      const db = await openAtpDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readonly');
+        const req = tx.objectStore(STORE_PROJECTS).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPutProject(projectObj) {
+      const db = await openAtpDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        const req = tx.objectStore(STORE_PROJECTS).put(projectObj);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbDeleteProject(id) {
+      const db = await openAtpDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        const req = tx.objectStore(STORE_PROJECTS).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSetActiveId(id) {
+      const db = await openAtpDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key: 'activeProjectId', value: id });
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function dbGetActiveId() {
+      const db = await openAtpDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get('activeProjectId');
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function setSaveStatus(statusText, isSaving = false) {
+      const el = document.getElementById('saveIndicator');
+      if (!el) return;
+      el.textContent = statusText;
+      if (isSaving) {
+        el.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 font-medium';
+      } else {
+        el.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-medium';
+      }
+    }
+
+    function serializeCurrentState() {
+      const projName = document.getElementById('projName').value.trim();
+      const poWoNumber = document.getElementById('poWoNumber').value.trim();
+      const segmentName = document.getElementById('segmentName').value.trim();
+      const siteId = document.getElementById('siteId').value.trim();
+
+      const otdrRows = Array.from(document.querySelectorAll('#otdr-tbody tr')).map(tr => ({
+        core: tr.querySelector('.otdr-core').value,
+        ab: tr.querySelector('.otdr-ab').value,
+        ba: tr.querySelector('.otdr-ba').value
+      }));
+
+      const otdrPhotos = Array.from(document.querySelectorAll('#otdr-photo-grid .otdr-photo-item')).map(card => {
+        const img = card.querySelector('.upload-box img');
+        return {
+          caption: card.querySelector('.otdr-photo-caption').value,
+          image: img ? img.src : null
+        };
+      });
+
+      const pendingRows = Array.from(document.querySelectorAll('#pending-tbody tr')).map(tr => {
+        const inputs = tr.querySelectorAll('input[type="text"]');
+        return {
+          item: inputs[0] ? inputs[0].value : '',
+          remark: inputs[1] ? inputs[1].value : '',
+          target: inputs[2] ? inputs[2].value : ''
+        };
+      });
+
+      const checkedConclusion = document.querySelector('input[name="atp_status"]:checked');
+
+      const opmRows = Array.from(document.querySelectorAll('#opm-tbody tr')).map(tr => ({
+        core: tr.querySelector('.opm-core').value,
+        tx: tr.querySelector('.opm-tx').value,
+        rx: tr.querySelector('.opm-rx').value,
+        loss: tr.querySelector('.opm-loss').value
+      }));
+
+      const opmPhotos = Array.from(document.querySelectorAll('#opm-photo-grid .opm-photo-item')).map(card => {
+        const img = card.querySelector('.upload-box img');
+        return {
+          caption: card.querySelector('.opm-photo-caption').value,
+          image: img ? img.src : null
+        };
+      });
+
+      const visualChecklist = Array.from(document.querySelectorAll('#visual-checklist-table tbody tr')).map((tr, idx) => {
+        const radio = tr.querySelector(`input[name="vis_${idx + 1}"]:checked`);
+        return {
+          status: radio ? radio.value : '',
+          remark: tr.querySelector('input[type="text"]').value
+        };
+      });
+
+      const kmzImg = document.querySelector('#kmz-upload-box img');
+
+      const fieldPhotos = Array.from(document.querySelectorAll('#photo-grid .field-photo-item')).map(card => {
+        const img = card.querySelector('.upload-box img');
+        return {
+          category: card.querySelector('.field-photo-cat').value,
+          caption: card.querySelector('.field-photo-caption').value,
+          image: img ? img.src : null
+        };
+      });
+
+      const displayTitle = [segmentName || siteId || projName || 'Draft ATP Baru', poWoNumber ? `(${poWoNumber})` : ''].filter(Boolean).join(' ');
+
+      return {
+        id: currentProjectId || ('atp_' + Date.now()),
+        title: displayTitle,
+        updatedAt: Date.now(),
+        customSandiLogo,
+        customRaiaLogo,
+        meta: {
+          projName,
+          poWoNumber,
+          segmentName,
+          areaName: document.getElementById('areaName').value,
+          siteId,
+          testDate: document.getElementById('testDate').value,
+          coreAssign: document.getElementById('coreAssign').value,
+          volCable: document.getElementById('volCable').value,
+          volNewPole: document.getElementById('volNewPole').value,
+          volExistPole: document.getElementById('volExistPole').value,
+          volOtb: document.getElementById('volOtb').value,
+          volClosure: document.getElementById('volClosure').value
+        },
+        otdr: {
+          distanceKm: document.getElementById('otdrDistanceKm').value,
+          refLimit: document.getElementById('otdrRefLimit').value,
+          rows: otdrRows,
+          photos: otdrPhotos
+        },
+        pendingRows,
+        conclusion: checkedConclusion ? checkedConclusion.value : '',
+        signatures: {
+          s1Name: document.getElementById('sign1Name').value,
+          s1Role: document.getElementById('sign1Role').value,
+          s2Name: document.getElementById('sign2Name').value,
+          s2Role: document.getElementById('sign2Role').value,
+          s3Name: document.getElementById('sign3Name').value,
+          s3Role: document.getElementById('sign3Role').value
+        },
+        opm: {
+          cableLengthKm: document.getElementById('opmCableLengthKm').value,
+          wavelength: document.getElementById('opmWavelength').value,
+          refLimit: document.getElementById('opmRefLimit').value,
+          rows: opmRows,
+          photos: opmPhotos
+        },
+        visualChecklist,
+        kmz: {
+          image: kmzImg ? kmzImg.src : null,
+          caption: document.getElementById('kmzCaption').value
+        },
+        fieldPhotos
+      };
+    }
+
+    function applyStateToForm(data) {
+      isRestoringState = true;
+      try {
+        currentProjectId = data.id || ('atp_' + Date.now());
+
+        // Logos
+        if (data.customSandiLogo) {
+          customSandiLogo = data.customSandiLogo;
+          applyLogoDataUrl(customSandiLogo, 'sandi');
+        }
+        if (data.customRaiaLogo) {
+          customRaiaLogo = data.customRaiaLogo;
+          applyLogoDataUrl(customRaiaLogo, 'raia');
+        }
+
+        // Section A Meta
+        const m = data.meta || {};
+        document.getElementById('projName').value = m.projName || '';
+        document.getElementById('poWoNumber').value = m.poWoNumber || '';
+        document.getElementById('segmentName').value = m.segmentName || '';
+        document.getElementById('areaName').value = m.areaName || '';
+        document.getElementById('siteId').value = m.siteId || '';
+        document.getElementById('testDate').value = m.testDate || '';
+        document.getElementById('coreAssign').value = m.coreAssign || '';
+        document.getElementById('volCable').value = m.volCable || '';
+        document.getElementById('volNewPole').value = m.volNewPole || '';
+        document.getElementById('volExistPole').value = m.volExistPole || '';
+        document.getElementById('volOtb').value = m.volOtb || '';
+        document.getElementById('volClosure').value = m.volClosure || '';
+
+        // Section B OTDR
+        const otdr = data.otdr || {};
+        document.getElementById('otdrDistanceKm').value = otdr.distanceKm || '';
+        document.getElementById('otdrRefLimit').value = otdr.refLimit || '0.08';
+        const otdrTbody = document.getElementById('otdr-tbody');
+        otdrTbody.innerHTML = '';
+        const otdrList = (otdr.rows && otdr.rows.length > 0) ? otdr.rows : initialOtdrRows;
+        otdrList.forEach(r => addOtdrRow(r));
+        recalcAllOtdr();
+
+        const otdrPhotoGrid = document.getElementById('otdr-photo-grid');
+        otdrPhotoGrid.innerHTML = '';
+        otdrPhotoCounter = 0;
+        if (otdr.photos && otdr.photos.length > 0) {
+          otdr.photos.forEach(p => addOtdrPhotoCard(p.caption, p.image));
+        } else {
+          addOtdrPhotoCard('1. Trace OTDR — Core 01');
+          addOtdrPhotoCard('2. Trace OTDR — Core 02');
+        }
+
+        // Section C Pending List
+        const pendingTbody = document.getElementById('pending-tbody');
+        pendingTbody.innerHTML = '';
+        const pList = (data.pendingRows && data.pendingRows.length > 0)
+          ? data.pendingRows
+          : [{ item: 'NIHIL (Tidak ada pending item di lapangan)', remark: 'OK / Sesuai Spesifikasi ABD', target: '-' }];
+        pList.forEach((p, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="text-center font-semibold pending-num">${idx + 1}</td>
+            <td><input type="text" class="form-input" value="${escapeHtmlAttr(p.item)}"></td>
+            <td><input type="text" class="form-input" value="${escapeHtmlAttr(p.remark)}"></td>
+            <td><input type="text" class="form-input text-center" value="${escapeHtmlAttr(p.target)}"></td>
+            <td class="no-print text-center">
+              <button onclick="removePendingRow(this)" class="text-rose-600 hover:text-rose-800 font-bold text-xs" title="Hapus baris">✕</button>
+            </td>
+          `;
+          pendingTbody.appendChild(tr);
+        });
+
+        // Conclusion Radios
+        document.querySelectorAll('input[name="atp_status"]').forEach(rad => {
+          rad.checked = (data.conclusion && rad.value === data.conclusion);
+        });
+
+        // Signatures
+        const sig = data.signatures || {};
+        document.getElementById('sign1Name').value = sig.s1Name || '';
+        document.getElementById('sign1Role').value = sig.s1Role || '';
+        document.getElementById('sign2Name').value = sig.s2Name || '';
+        document.getElementById('sign2Role').value = sig.s2Role || '';
+        document.getElementById('sign3Name').value = sig.s3Name || '';
+        document.getElementById('sign3Role').value = sig.s3Role || '';
+
+        // Section D OPM
+        const opm = data.opm || {};
+        document.getElementById('opmCableLengthKm').value = opm.cableLengthKm || '';
+        document.getElementById('opmWavelength').value = opm.wavelength || '1550 nm';
+        document.getElementById('opmRefLimit').value = opm.refLimit || '1.50';
+        const opmTbody = document.getElementById('opm-tbody');
+        opmTbody.innerHTML = '';
+        const opmList = (opm.rows && opm.rows.length > 0) ? opm.rows : initialOpmRows;
+        opmList.forEach(r => addOpmRow(r));
+        recalcAllOpm();
+
+        // Section E OPM Photos
+        const opmPhotoGrid = document.getElementById('opm-photo-grid');
+        opmPhotoGrid.innerHTML = '';
+        opmPhotoCounter = 0;
+        if (opm.photos && opm.photos.length > 0) {
+          opm.photos.forEach(p => addOpmPhotoCard(p.caption, p.image));
+        } else {
+          initialOpmPhotos.forEach(cap => addOpmPhotoCard(cap));
+        }
+
+        // Section F Visual Checklist
+        const visList = data.visualChecklist || [];
+        document.querySelectorAll('#visual-checklist-table tbody tr').forEach((tr, idx) => {
+          const savedVis = visList[idx];
+          tr.querySelectorAll('input[type="radio"]').forEach(rad => {
+            rad.checked = (savedVis && savedVis.status && rad.value === savedVis.status);
+          });
+          if (savedVis && typeof savedVis.remark === 'string') {
+            tr.querySelector('input[type="text"]').value = savedVis.remark;
+          }
+        });
+
+        // Section G KMZ
+        const kmz = data.kmz || {};
+        const kmzBox = document.getElementById('kmz-upload-box');
+        if (kmz.image) {
+          kmzBox.innerHTML = `
+            <button type="button" class="remove-img-btn" onclick="clearImage(event, 'kmz-upload-box', 'kmz-file-input')">✕ Hapus</button>
+            <img src="${kmz.image}" alt="KMZ Route">
+          `;
+          kmzBox.classList.add('has-image');
+        } else {
+          clearImage({ stopPropagation: () => {} }, 'kmz-upload-box', 'kmz-file-input');
+        }
+        document.getElementById('kmzCaption').value = kmz.caption || '';
+
+        // Section H Field Photos
+        const fieldGrid = document.getElementById('photo-grid');
+        fieldGrid.innerHTML = '';
+        fieldPhotoCounter = 0;
+        if (data.fieldPhotos && data.fieldPhotos.length > 0) {
+          data.fieldPhotos.forEach(fp => addPhotoCard(fp));
+        } else {
+          initialFieldPhotos.forEach(fp => addPhotoCard(fp));
+        }
+
+        document.getElementById('activeProjectLabel').textContent = data.title || 'Draft ATP Baru';
+      } finally {
+        isRestoringState = false;
+      }
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function triggerAutoSave() {
+      if (isRestoringState) return;
+      setSaveStatus('⏳ Menyimpan...', true);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(async () => {
+        try {
+          const stateObj = serializeCurrentState();
+          await dbPutProject(stateObj);
+          await dbSetActiveId(stateObj.id);
+          document.getElementById('activeProjectLabel').textContent = stateObj.title;
+          const all = await dbGetAllProjects();
+          document.getElementById('projectCountBadge').textContent = all.length;
+          const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          setSaveStatus(`✓ Tersimpan (${timeStr})`, false);
+        } catch (err) {
+          console.error('Auto-save error:', err);
+          setSaveStatus('⚠️ Gagal simpan otomatis', true);
+        }
+      }, 450);
+    }
+
+    // Export current project to a portable .json file
+    function exportProjectJson() {
+      try {
+        const stateObj = serializeCurrentState();
+        const jsonStr = JSON.stringify(stateObj, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        const rawName = stateObj.meta.segmentName || stateObj.meta.siteId || stateObj.meta.projName || 'Draft_ATP';
+        const safeName = rawName.replace(/[^a-zA-Z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '');
+        const fileName = `ATP_${safeName}.json`;
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Draft disimpan ke file: ${fileName}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunduh file .json.');
+      }
+    }
+
+    // Import .json draft file back into browser & open it
+    function importProjectJson(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.meta) {
+            showToast('Format file .json tidak dikenali sebagai draft ATP.');
+            return;
+          }
+          // Assign new ID if needed or overwrite existing matching ID
+          if (!parsed.id) parsed.id = 'atp_' + Date.now();
+          parsed.updatedAt = Date.now();
+
+          applyStateToForm(parsed);
+          await dbPutProject(parsed);
+          await dbSetActiveId(parsed.id);
+          const all = await dbGetAllProjects();
+          document.getElementById('projectCountBadge').textContent = all.length;
+          closeProjectModal();
+          showToast(`Draft "${parsed.title || file.name}" berhasil dimuat!`);
+        } catch (err) {
+          console.error(err);
+          showToast('File .json rusak atau tidak valid.');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Multi-Project Modal Controls
+    async function openProjectModal() {
+      const modal = document.getElementById('projectModal');
+      const container = document.getElementById('projectListContainer');
+      const projects = await dbGetAllProjects();
+
+      if (projects.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Belum ada project tersimpan.</div>`;
+      } else {
+        container.innerHTML = projects.map(p => {
+          const isCurrent = p.id === currentProjectId;
+          const dateStr = new Date(p.updatedAt || Date.now()).toLocaleString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+          const subInfo = [
+            p.meta?.projName ? `Project: ${p.meta.projName}` : '',
+            p.meta?.areaName ? `Area: ${p.meta.areaName}` : ''
+          ].filter(Boolean).join(' • ') || 'Belum ada detail identitas';
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${isCurrent ? 'border-[#0088CC] bg-sky-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-slate-900 truncate">${escapeHtmlAttr(p.title || 'Draft ATP')}</span>
+                  ${isCurrent ? '<span class="px-1.5 py-0.2 rounded bg-[#0088CC] text-white text-[9px] font-bold">AKTIF</span>' : ''}
+                </div>
+                <div class="text-[10.5px] text-slate-600 truncate mt-0.5">${escapeHtmlAttr(subInfo)}</div>
+                <div class="text-[9.5px] text-slate-400 mt-0.5">Terakhir diubah: ${dateStr}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${!isCurrent ? `<button onclick="switchToProject('${p.id}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold">Buka</button>` : ''}
+                <button onclick="deleteSavedProject('${p.id}')" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-semibold" title="Hapus project dari browser">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('projectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function switchToProject(id) {
+      const target = await dbGetProject(id);
+      if (!target) {
+        showToast('Project tidak ditemukan.');
+        return;
+      }
+      applyStateToForm(target);
+      await dbSetActiveId(id);
+      closeProjectModal();
+      showToast(`Membuka draft: ${target.title}`);
+    }
+
+    async function createNewBlankProject() {
+      const newId = 'atp_' + Date.now();
+      const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      const blankData = {
+        id: newId,
+        title: 'Draft ATP Baru',
+        updatedAt: Date.now(),
+        customSandiLogo,
+        customRaiaLogo,
+        meta: { testDate: todayStr },
+        otdr: { distanceKm: '', refLimit: '0.08', rows: initialOtdrRows, photos: [] },
+        pendingRows: [{ item: 'NIHIL (Tidak ada pending item di lapangan)', remark: 'OK / Sesuai Spesifikasi ABD', target: '-' }],
+        conclusion: '',
+        signatures: {},
+        opm: { cableLengthKm: '', wavelength: '1550 nm', refLimit: '1.50', rows: initialOpmRows, photos: [] },
+        visualChecklist: [],
+        kmz: { image: null, caption: '' },
+        fieldPhotos: []
+      };
+      applyStateToForm(blankData);
+      await dbPutProject(blankData);
+      await dbSetActiveId(newId);
+      const all = await dbGetAllProjects();
+      document.getElementById('projectCountBadge').textContent = all.length;
+      closeProjectModal();
+      showToast('Lembar project ATP baru siap diisi.');
+    }
+
+    async function deleteSavedProject(id) {
+      await dbDeleteProject(id);
+      const remaining = await dbGetAllProjects();
+      document.getElementById('projectCountBadge').textContent = remaining.length;
+
+      if (id === currentProjectId) {
+        if (remaining.length > 0) {
+          applyStateToForm(remaining[0]);
+          await dbSetActiveId(remaining[0].id);
+        } else {
+          await createNewBlankProject();
+        }
+      }
+      openProjectModal();
+      showToast('Draft project dihapus dari browser.');
+    }
+
+    // =========================================================================
+    // FORM LOGIC & CALCULATIONS
+    // =========================================================================
+    function updateOpmBudgetFromLength() {
+      const kmVal = parseFloat(document.getElementById('opmCableLengthKm').value);
+      const wl = document.getElementById('opmWavelength').value;
+      const refInput = document.getElementById('opmRefLimit');
+      if (!isNaN(kmVal) && kmVal > 0) {
+        const attenuationPerKm = wl === '1310 nm' ? 0.35 : 0.22;
+        const marginDb = 0.50;
+        const calcBudget = (kmVal * attenuationPerKm) + marginDb;
+        refInput.value = calcBudget.toFixed(2);
+      }
+      recalcAllOpm();
+    }
+
+    function syncCableLengthFromAbd() {
+      const raw = document.getElementById('volCable').value.replace(/[^0-9.,]/g, '').replace(',', '.');
+      const meters = parseFloat(raw);
+      if (!isNaN(meters) && meters > 0) {
+        const kmStr = (meters / 1000).toFixed(3);
+        document.getElementById('otdrDistanceKm').value = kmStr;
+        document.getElementById('opmCableLengthKm').value = kmStr;
+        updateOpmBudgetFromLength();
+      }
+    }
+
+    function syncDistanceToOpm() {
+      const kmRaw = document.getElementById('otdrDistanceKm').value;
+      document.getElementById('opmCableLengthKm').value = kmRaw;
+      const kmVal = parseFloat(kmRaw);
+      if (!isNaN(kmVal) && kmVal > 0) {
+        document.getElementById('volCable').value = Math.round(kmVal * 1000) + ' m';
+        updateOpmBudgetFromLength();
+      }
+    }
+
+    function syncDistanceFromOpm() {
+      const kmRaw = document.getElementById('opmCableLengthKm').value;
+      document.getElementById('otdrDistanceKm').value = kmRaw;
+      const kmVal = parseFloat(kmRaw);
+      if (!isNaN(kmVal) && kmVal > 0) {
+        document.getElementById('volCable').value = Math.round(kmVal * 1000) + ' m';
+        updateOpmBudgetFromLength();
+      }
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -1016,18 +1658,24 @@
       }, 2800);
     }
 
-    // Replace Company Logos across all 3 pages
+    function applyLogoDataUrl(dataUrl, company) {
+      const selector = company === 'sandi' ? '.sandi-logo-target' : '.raia-logo-target';
+      document.querySelectorAll(selector).forEach(container => {
+        container.innerHTML = `
+          <img src="${dataUrl}" alt="Logo ${company}" class="max-h-9 w-auto object-contain">
+          <span class="logo-hint no-print">Klik ganti logo</span>
+        `;
+      });
+    }
+
     function updateCompanyLogo(input, company) {
       if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = function(e) {
-          const selector = company === 'sandi' ? '.sandi-logo-target' : '.raia-logo-target';
-          document.querySelectorAll(selector).forEach(container => {
-            container.innerHTML = `
-              <img src="${e.target.result}" alt="Logo ${company}" class="max-h-9 w-auto object-contain">
-              <span class="logo-hint no-print">Klik ganti logo</span>
-            `;
-          });
+          if (company === 'sandi') customSandiLogo = e.target.result;
+          else customRaiaLogo = e.target.result;
+          applyLogoDataUrl(e.target.result, company);
+          triggerAutoSave();
           showToast(`Logo ${company === 'sandi' ? 'PT Sandi Prayitno Sentosa' : 'RAIA GRID'} berhasil diperbarui!`);
         };
         reader.readAsDataURL(input.files[0]);
@@ -1052,6 +1700,7 @@
           img.alt = 'Uploaded Image';
           box.appendChild(img);
           box.classList.add('has-image');
+          triggerAutoSave();
         };
         reader.readAsDataURL(input.files[0]);
       }
@@ -1098,21 +1747,10 @@
           </div>
         `;
       }
+      triggerAutoSave();
     }
 
-    // Sync Fiber Color when Core Number changes
-    function handleCoreColorSync(coreInput) {
-      const tr = coreInput.closest('tr');
-      const colorInput = tr.querySelector('.core-color-input');
-      const autoColor = getFiberColorByCore(coreInput.value);
-      if (autoColor && colorInput) {
-        colorInput.value = autoColor;
-      }
-    }
-
-    // =========================================================================
-    // SECTION B: OTDR AUTO AVERAGE & AUTO PASS / FAIL (Reference 0.08 dB)
-    // =========================================================================
+    // OTDR Row Calculations
     function calculateOtdrRow(tr) {
       const refLimit = parseFloat(document.getElementById('otdrRefLimit').value);
       const abRaw = tr.querySelector('.otdr-ab').value.trim();
@@ -1164,37 +1802,28 @@
       const tbody = document.getElementById('otdr-tbody');
       const nextNum = tbody.rows.length + 1;
       const rowData = data || {
-        tube: Math.ceil(nextNum / 12).toString(),
         core: nextNum.toString(),
-        dist: '',
         ab: '',
         ba: ''
       };
-      const initialColor = getFiberColorByCore(rowData.core);
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><input type="text" class="form-input text-center font-semibold otdr-tube" value="${rowData.tube}" placeholder="1"></td>
-        <td><input type="text" class="form-input text-center font-bold otdr-core" value="${rowData.core}" oninput="handleCoreColorSync(this)" placeholder="${nextNum}"></td>
-        <td><input type="text" class="form-input text-center font-medium core-color-input otdr-color" value="${initialColor}" placeholder="Biru"></td>
-        <td><input type="text" class="form-input text-center font-semibold otdr-dist" value="${rowData.dist}" placeholder="0.000"></td>
+        <td><input type="text" class="form-input text-center font-bold otdr-core" value="${rowData.core}" placeholder="${nextNum}"></td>
         <td><input type="number" step="0.01" class="form-input text-center otdr-ab" value="${rowData.ab}" oninput="calculateOtdrRow(this.closest('tr'))" placeholder="0.00"></td>
         <td><input type="number" step="0.01" class="form-input text-center otdr-ba" value="${rowData.ba}" oninput="calculateOtdrRow(this.closest('tr'))" placeholder="0.00"></td>
         <td class="text-center font-bold bg-slate-100 text-slate-900 otdr-avg">-</td>
         <td class="status-cell otdr-status status-empty">-</td>
         <td class="no-print text-center">
-          <button onclick="this.closest('tr').remove()" class="text-rose-600 hover:text-rose-800 font-bold text-xs" title="Hapus baris">✕</button>
+          <button onclick="this.closest('tr').remove(); triggerAutoSave();" class="text-rose-600 hover:text-rose-800 font-bold text-xs" title="Hapus baris">✕</button>
         </td>
       `;
       tbody.appendChild(tr);
       calculateOtdrRow(tr);
+      triggerAutoSave();
     }
 
-    // =========================================================================
-    // SECTION B2: OTDR TRACE PHOTO CARDS (DYNAMIC GRID UP TO 48 ITEMS)
-    // =========================================================================
-    let otdrPhotoCounter = 0;
-
+    // OTDR Trace Photo Cards
     function updateOtdrPhotoCount() {
       const countEl = document.getElementById('otdr-photo-count');
       if (countEl) {
@@ -1205,6 +1834,7 @@
     function removeOtdrPhotoCard(btn) {
       btn.parentElement.remove();
       updateOtdrPhotoCount();
+      triggerAutoSave();
     }
 
     function addOtdrPhotoCard(captionText = '', imageDataUrl = null) {
@@ -1237,7 +1867,7 @@
           }
         </div>
         <input type="file" id="${inputId}" accept="image/*" class="hidden" onchange="handleSingleImageUpload(this, '${boxId}')">
-        <input type="text" class="form-input mt-1 text-[9.5px] font-semibold text-center text-slate-800 otdr-photo-caption" value="${caption}" placeholder="Keterangan Trace OTDR (Core / Jarak / Redaman)...">
+        <input type="text" class="form-input mt-1 text-[9.5px] font-semibold text-center text-slate-800 otdr-photo-caption" value="${escapeHtmlAttr(caption)}" placeholder="Keterangan Trace OTDR (Core / Jarak / Redaman)...">
       `;
       grid.appendChild(card);
       updateOtdrPhotoCount();
@@ -1282,6 +1912,7 @@
           }
           loadedCount++;
           if (loadedCount === files.length) {
+            triggerAutoSave();
             showToast(`${loadedCount} gambar Trace OTDR berhasil ditambahkan.`);
           }
         };
@@ -1290,9 +1921,7 @@
       input.value = '';
     }
 
-    // =========================================================================
-    // SECTION C: PENDING LIST LOGIC
-    // =========================================================================
+    // Pending List Logic
     function addPendingRow() {
       const tbody = document.getElementById('pending-tbody');
       const rowCount = tbody.rows.length + 1;
@@ -1307,6 +1936,7 @@
         </td>
       `;
       tbody.appendChild(tr);
+      triggerAutoSave();
     }
 
     function removePendingRow(btn) {
@@ -1315,11 +1945,10 @@
         const numCell = r.querySelector('.pending-num');
         if (numCell) numCell.textContent = idx + 1;
       });
+      triggerAutoSave();
     }
 
-    // =========================================================================
-    // SECTION D: OPM AUTO TOTAL LOSS (|Tx - Rx|) & AUTO PASS / FAIL
-    // =========================================================================
+    // OPM Row Calculations
     function evaluateOpmStatus(tr) {
       const refLimit = parseFloat(document.getElementById('opmRefLimit').value);
       const lossInput = tr.querySelector('.opm-loss');
@@ -1354,7 +1983,7 @@
       if (txRaw !== '' && !isNaN(txVal) && rxRaw !== '' && !isNaN(rxVal)) {
         lossInput.value = Math.abs(txVal - rxVal).toFixed(2);
       } else if (txRaw === '' && rxRaw === '') {
-        lossInput.value = '';
+        if (!lossInput.dataset.restoredLoss) lossInput.value = '';
       }
       evaluateOpmStatus(tr);
     }
@@ -1370,34 +1999,34 @@
       const tbody = document.getElementById('opm-tbody');
       const nextNum = tbody.rows.length + 1;
       const rowData = data || {
-        tube: Math.ceil(nextNum / 12).toString(),
         core: nextNum.toString(),
         tx: '',
-        rx: ''
+        rx: '',
+        loss: ''
       };
-      const initialColor = getFiberColorByCore(rowData.core);
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><input type="text" class="form-input text-center font-semibold opm-tube" value="${rowData.tube}" placeholder="1"></td>
-        <td><input type="text" class="form-input text-center font-bold opm-core" value="${rowData.core}" oninput="handleCoreColorSync(this)" placeholder="${nextNum}"></td>
-        <td><input type="text" class="form-input text-center font-medium core-color-input opm-color" value="${initialColor}" placeholder="Biru"></td>
+        <td><input type="text" class="form-input text-center font-bold opm-core" value="${rowData.core}" placeholder="${nextNum}"></td>
         <td><input type="number" step="0.01" class="form-input text-center opm-tx" value="${rowData.tx}" oninput="calculateOpmFromTxRx(this.closest('tr'))" placeholder="-7.00"></td>
         <td><input type="number" step="0.01" class="form-input text-center font-semibold opm-rx" value="${rowData.rx}" oninput="calculateOpmFromTxRx(this.closest('tr'))" placeholder="-7.80"></td>
-        <td><input type="number" step="0.01" class="form-input text-center font-bold text-[#0088CC] opm-loss" value="" oninput="evaluateOpmStatus(this.closest('tr'))" placeholder="0.80"></td>
+        <td><input type="number" step="0.01" class="form-input text-center font-bold text-[#0088CC] opm-loss" value="${rowData.loss || ''}" oninput="evaluateOpmStatus(this.closest('tr'))" placeholder="0.80"></td>
         <td class="status-cell opm-status status-empty">-</td>
         <td class="no-print text-center">
-          <button onclick="this.closest('tr').remove()" class="text-rose-600 hover:text-rose-800 font-bold text-xs" title="Hapus baris">✕</button>
+          <button onclick="this.closest('tr').remove(); triggerAutoSave();" class="text-rose-600 hover:text-rose-800 font-bold text-xs" title="Hapus baris">✕</button>
         </td>
       `;
       tbody.appendChild(tr);
-      calculateOpmFromTxRx(tr);
+      if (rowData.tx !== '' || rowData.rx !== '') {
+        calculateOpmFromTxRx(tr);
+      } else if (rowData.loss) {
+        evaluateOpmStatus(tr);
+      }
+      triggerAutoSave();
     }
 
-    // =========================================================================
-    // SECTION E: OPM PHOTO CARDS (2x2 GRID)
-    // =========================================================================
-    function addOpmPhotoCard(captionText = '') {
+    // OPM Photo Cards
+    function addOpmPhotoCard(captionText = '', imageDataUrl = null) {
       opmPhotoCounter++;
       const grid = document.getElementById('opm-photo-grid');
       const boxId = `opm-photo-box-${opmPhotoCounter}`;
@@ -1407,23 +2036,24 @@
       const card = document.createElement('div');
       card.className = 'border border-slate-400 rounded-sm p-1 bg-white flex flex-col avoid-break relative group opm-photo-item';
       card.innerHTML = `
-        <button type="button" onclick="this.parentElement.remove()" class="no-print absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-bold hidden group-hover:flex items-center justify-center shadow z-20" title="Hapus foto OPM">✕</button>
-        <div class="upload-box photo-card-box w-full h-32" id="${boxId}" onclick="triggerFileInput('${inputId}')">
+        <button type="button" onclick="this.parentElement.remove(); triggerAutoSave();" class="no-print absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-bold hidden group-hover:flex items-center justify-center shadow z-20" title="Hapus foto OPM">✕</button>
+        <div class="upload-box photo-card-box w-full h-32 ${imageDataUrl ? 'has-image' : ''}" id="${boxId}" onclick="triggerFileInput('${inputId}')">
           <button type="button" class="remove-img-btn" onclick="clearImage(event, '${boxId}', '${inputId}')">✕ Hapus</button>
-          <div class="upload-placeholder-text text-center p-2">
-            <div class="text-base">📟</div>
-            <div class="text-[9.5px] font-semibold text-slate-600">Klik Upload Foto Layar OPM</div>
-          </div>
+          ${imageDataUrl
+            ? `<img src="${imageDataUrl}" alt="OPM Photo">`
+            : `<div class="upload-placeholder-text text-center p-2">
+                 <div class="text-base">📟</div>
+                 <div class="text-[9.5px] font-semibold text-slate-600">Klik Upload Foto Layar OPM</div>
+               </div>`
+          }
         </div>
         <input type="file" id="${inputId}" accept="image/*" class="hidden" onchange="handleSingleImageUpload(this, '${boxId}')">
-        <input type="text" class="form-input mt-1 text-[9.5px] font-semibold text-center text-slate-800 opm-photo-caption" value="${caption}" placeholder="Keterangan hasil OPM...">
+        <input type="text" class="form-input mt-1 text-[9.5px] font-semibold text-center text-slate-800 opm-photo-caption" value="${escapeHtmlAttr(caption)}" placeholder="Keterangan hasil OPM...">
       `;
       grid.appendChild(card);
     }
 
-    // =========================================================================
-    // SECTION H: FIELD GEOTAG PHOTO CARDS (2x3 GRID WITH CATEGORY DROPDOWN)
-    // =========================================================================
+    // Field Geotag Photo Cards
     function addPhotoCard(data = null) {
       fieldPhotoCounter++;
       const grid = document.getElementById('photo-grid');
@@ -1431,6 +2061,7 @@
       const inputId = `field-photo-file-${fieldPhotoCounter}`;
       const selectedCat = data ? data.category : fieldCategories[(fieldPhotoCounter - 1) % fieldCategories.length];
       const caption = data ? data.caption : `Dokumentasi lapangan titik #${fieldPhotoCounter}`;
+      const imageDataUrl = data ? data.image : null;
 
       const optionsHtml = fieldCategories.map(cat =>
         `<option value="${cat}" ${cat === selectedCat ? 'selected' : ''}>${cat}</option>`
@@ -1439,40 +2070,29 @@
       const card = document.createElement('div');
       card.className = 'border border-slate-400 rounded-sm p-1 bg-white flex flex-col avoid-break relative group field-photo-item';
       card.innerHTML = `
-        <button type="button" onclick="this.parentElement.remove()" class="no-print absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-bold hidden group-hover:flex items-center justify-center shadow z-20" title="Hapus slot foto">✕</button>
-        <div class="upload-box photo-card-box w-full h-36" id="${boxId}" onclick="triggerFileInput('${inputId}')">
+        <button type="button" onclick="this.parentElement.remove(); triggerAutoSave();" class="no-print absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-bold hidden group-hover:flex items-center justify-center shadow z-20" title="Hapus slot foto">✕</button>
+        <div class="upload-box photo-card-box w-full h-36 ${imageDataUrl ? 'has-image' : ''}" id="${boxId}" onclick="triggerFileInput('${inputId}')">
           <button type="button" class="remove-img-btn" onclick="clearImage(event, '${boxId}', '${inputId}')">✕ Hapus</button>
-          <div class="upload-placeholder-text text-center p-2">
-            <div class="text-base">📷</div>
-            <div class="text-[9.5px] font-medium text-slate-500">Klik Upload Foto Geotag</div>
-          </div>
+          ${imageDataUrl
+            ? `<img src="${imageDataUrl}" alt="Field Geotag">`
+            : `<div class="upload-placeholder-text text-center p-2">
+                 <div class="text-base">📷</div>
+                 <div class="text-[9.5px] font-medium text-slate-500">Klik Upload Foto Geotag</div>
+               </div>`
+          }
         </div>
         <input type="file" id="${inputId}" accept="image/*" class="hidden" onchange="handleSingleImageUpload(this, '${boxId}')">
         <div class="mt-1 flex items-center gap-1">
           <select class="form-select-clean w-36 shrink-0 font-bold text-[#0088CC] field-photo-cat">
             ${optionsHtml}
           </select>
-          <input type="text" class="form-input text-[9.5px] font-medium text-slate-800 field-photo-caption" value="${caption}" placeholder="Koordinat / keterangan...">
+          <input type="text" class="form-input text-[9.5px] font-medium text-slate-800 field-photo-caption" value="${escapeHtmlAttr(caption)}" placeholder="Koordinat / keterangan...">
         </div>
       `;
       grid.appendChild(card);
     }
 
-    // Reset all editable inputs
-    function resetForm() {
-      document.querySelectorAll('.a4-page input[type="text"], .a4-page input[type="number"]').forEach(inp => {
-        if (inp.id !== 'otdrRefLimit' && inp.id !== 'opmRefLimit') {
-          inp.value = '';
-        }
-      });
-      recalcAllOtdr();
-      recalcAllOpm();
-      showToast('Seluruh isian formulir berhasil dikosongkan.');
-    }
-
-    // =========================================================================
-    // DUAL EXPORT: EXPORT TO EXCEL (.XLSX) WITH LIVE FORMULAS VIA SHEETJS
-    // =========================================================================
+    // Export to Excel (.xlsx) with Live Formulas
     function exportToExcel() {
       try {
         if (typeof XLSX === 'undefined') {
@@ -1482,7 +2102,6 @@
 
         const wb = XLSX.utils.book_new();
 
-        // Gather Project Metadata
         const projName = document.getElementById('projName').value.trim();
         const poWoNumber = document.getElementById('poWoNumber').value.trim();
         const segmentName = document.getElementById('segmentName').value.trim();
@@ -1491,29 +2110,22 @@
         const testDate = document.getElementById('testDate').value.trim();
         const coreAssign = document.getElementById('coreAssign').value.trim();
 
-        // Gather ABD Realized Volumes
         const volCable = document.getElementById('volCable').value.trim();
         const volNewPole = document.getElementById('volNewPole').value.trim();
         const volExistPole = document.getElementById('volExistPole').value.trim();
         const volOtb = document.getElementById('volOtb').value.trim();
         const volClosure = document.getElementById('volClosure').value.trim();
 
-        // Gather Conclusion & Sign-off
         const checkedConclusion = document.querySelector('input[name="atp_status"]:checked');
-        const conclusionVal = checkedConclusion ? checkedConclusion.value : 'ACCEPTED';
+        const conclusionVal = checkedConclusion ? checkedConclusion.value : '(Diisi Manual)';
 
         const sign1Name = document.getElementById('sign1Name').value.trim();
         const sign1Role = document.getElementById('sign1Role').value.trim();
-
         const sign2Name = document.getElementById('sign2Name').value.trim();
         const sign2Role = document.getElementById('sign2Role').value.trim();
-
         const sign3Name = document.getElementById('sign3Name').value.trim();
         const sign3Role = document.getElementById('sign3Role').value.trim();
 
-        // ---------------------------------------------------------------------
-        // SHEET 1: Ringkasan_&_Pending
-        // ---------------------------------------------------------------------
         const ws1Data = [
           ['ACCEPTANCE TEST REPORT (ATP) — FIBER OPTIC INSTALLATION & COMMISSIONING'],
           ['PT. SANDI PRAYITNO SENTOSA × RAIA GRID'],
@@ -1536,7 +2148,7 @@
         visualRows.forEach((tr, idx) => {
           const itemLabel = tr.cells[1].textContent.trim();
           const selectedRadio = tr.querySelector('input[type="radio"]:checked');
-          const status = selectedRadio ? selectedRadio.value : 'OK';
+          const status = selectedRadio ? selectedRadio.value : '(Manual)';
           const remark = tr.querySelector('input[type="text"]').value.trim();
           ws1Data.push([idx + 1, itemLabel, status, remark]);
         });
@@ -1565,132 +2177,93 @@
         ws1Data.push([sign1Role, sign2Role, sign3Role]);
 
         const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
-        ws1['!cols'] = [
-          { wch: 24 },
-          { wch: 38 },
-          { wch: 24 },
-          { wch: 36 },
-          { wch: 22 }
-        ];
+        ws1['!cols'] = [{ wch: 24 }, { wch: 38 }, { wch: 24 }, { wch: 36 }, { wch: 22 }];
         XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan_&_Pending');
 
-        // ---------------------------------------------------------------------
-        // SHEET 2: OTDR_Measurement (With Live Formulas: Average & PASS/FAIL)
-        // ---------------------------------------------------------------------
+        // SHEET 2: OTDR_Measurement
         const otdrRefLimit = parseFloat(document.getElementById('otdrRefLimit').value) || 0.08;
-        const otdrToolInfo = document.getElementById('otdrToolInfo').value.trim();
+        const otdrDistanceKm = document.getElementById('otdrDistanceKm').value.trim();
 
         const ws2Data = [
           ['LAPORAN PENGUKURAN OTDR (SPLICE LOSS & JARAK)'],
           ['Project: ' + (projName || '-') + ' | No. PO/WO: ' + (poWoNumber || '-') + ' | Segment: ' + (segmentName || '-')],
-          ['Alat OTDR:', otdrToolInfo, '', 'Reference Max Splice Loss (dB):', '', otdrRefLimit],
+          ['Jarak Kabel (Km):', otdrDistanceKm || '-', 'Reference Max Splice Loss (dB):', otdrRefLimit, ''],
           [],
-          ['Tube', 'Core', 'Warna', 'Jarak (Km)', 'OTDR A-B (dB)', 'OTDR B-A (dB)', 'Average (dB)', 'Status']
+          ['Core', 'OTDR A-B (dB)', 'OTDR B-A (dB)', 'Average (dB)', 'Status']
         ];
 
         const otdrRows = document.querySelectorAll('#otdr-tbody tr');
         otdrRows.forEach((tr) => {
-          const tube = tr.querySelector('.otdr-tube').value.trim();
           const core = tr.querySelector('.otdr-core').value.trim();
-          const color = tr.querySelector('.otdr-color').value.trim();
-          const distRaw = tr.querySelector('.otdr-dist').value.trim();
           const abRaw = tr.querySelector('.otdr-ab').value.trim();
           const baRaw = tr.querySelector('.otdr-ba').value.trim();
-
-          const distVal = distRaw !== '' && !isNaN(parseFloat(distRaw)) ? parseFloat(distRaw) : distRaw;
           const abVal = abRaw !== '' && !isNaN(parseFloat(abRaw)) ? parseFloat(abRaw) : '';
           const baVal = baRaw !== '' && !isNaN(parseFloat(baRaw)) ? parseFloat(baRaw) : '';
-
-          ws2Data.push([tube, core, color, distVal, abVal, baVal, '', '']);
+          ws2Data.push([core, abVal, baVal, '', '']);
         });
 
         const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
-        ws2['F3'] = { t: 'n', v: otdrRefLimit, z: '0.00' };
+        ws2['D3'] = { t: 'n', v: otdrRefLimit, z: '0.00' };
 
         otdrRows.forEach((_, i) => {
           const excelRow = 6 + i;
-          ws2[`G${excelRow}`] = {
+          ws2[`D${excelRow}`] = {
             t: 'n',
-            f: `IF(AND(E${excelRow}="",F${excelRow}=""),"",AVERAGE(E${excelRow}:F${excelRow}))`,
+            f: `IF(AND(B${excelRow}="",C${excelRow}=""),"",AVERAGE(B${excelRow}:C${excelRow}))`,
             z: '0.00'
           };
-          ws2[`H${excelRow}`] = {
+          ws2[`E${excelRow}`] = {
             t: 's',
-            f: `IF(G${excelRow}="","",IF(G${excelRow}<=$F$3,"PASS","FAIL"))`
+            f: `IF(D${excelRow}="","",IF(D${excelRow}<=$D$3,"PASS","FAIL"))`
           };
         });
 
-        ws2['!cols'] = [
-          { wch: 10 },
-          { wch: 10 },
-          { wch: 16 },
-          { wch: 15 },
-          { wch: 16 },
-          { wch: 16 },
-          { wch: 16 },
-          { wch: 14 }
-        ];
+        ws2['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, ws2, 'OTDR_Measurement');
 
-        // ---------------------------------------------------------------------
-        // SHEET 3: OPM_Measurement (With Live Formulas: Total Loss & PASS/FAIL)
-        // ---------------------------------------------------------------------
+        // SHEET 3: OPM_Measurement
         const opmRefLimit = parseFloat(document.getElementById('opmRefLimit').value) || 1.50;
-        const opmToolInfo = document.getElementById('opmToolInfo').value.trim();
+        const opmCableLengthKm = document.getElementById('opmCableLengthKm').value.trim();
         const opmWavelength = document.getElementById('opmWavelength').value;
 
         const ws3Data = [
           ['LAPORAN PENGUKURAN OPM (OPTICAL POWER METER)'],
           ['Project: ' + (projName || '-') + ' | No. PO/WO: ' + (poWoNumber || '-') + ' | Wavelength: ' + opmWavelength],
-          ['Alat OPM/OLS:', opmToolInfo, '', 'Max Loss Reference (dB):', '', opmRefLimit],
+          ['Total Panjang Kabel (Km):', opmCableLengthKm || '-', 'Max Loss Reference (dB):', opmRefLimit, ''],
           [],
-          ['Tube', 'Core', 'Warna', 'Tx Power (dBm)', 'Rx Power (dBm)', 'Total Loss (dB)', 'Status']
+          ['Core', 'Tx Power (dBm)', 'Rx Power (dBm)', 'Total Loss (dB)', 'Status']
         ];
 
         const opmRows = document.querySelectorAll('#opm-tbody tr');
         opmRows.forEach((tr) => {
-          const tube = tr.querySelector('.opm-tube').value.trim();
           const core = tr.querySelector('.opm-core').value.trim();
-          const color = tr.querySelector('.opm-color').value.trim();
           const txRaw = tr.querySelector('.opm-tx').value.trim();
           const rxRaw = tr.querySelector('.opm-rx').value.trim();
-
           const txVal = txRaw !== '' && !isNaN(parseFloat(txRaw)) ? parseFloat(txRaw) : '';
           const rxVal = rxRaw !== '' && !isNaN(parseFloat(rxRaw)) ? parseFloat(rxRaw) : '';
-
-          ws3Data.push([tube, core, color, txVal, rxVal, '', '']);
+          ws3Data.push([core, txVal, rxVal, '', '']);
         });
 
         const ws3 = XLSX.utils.aoa_to_sheet(ws3Data);
-        ws3['F3'] = { t: 'n', v: opmRefLimit, z: '0.00' };
+        ws3['D3'] = { t: 'n', v: opmRefLimit, z: '0.00' };
 
         opmRows.forEach((_, i) => {
           const excelRow = 6 + i;
-          ws3[`F${excelRow}`] = {
+          ws3[`D${excelRow}`] = {
             t: 'n',
-            f: `IF(OR(D${excelRow}="",E${excelRow}=""),"",ABS(D${excelRow}-E${excelRow}))`,
+            f: `IF(OR(B${excelRow}="",C${excelRow}=""),"",ABS(B${excelRow}-C${excelRow}))`,
             z: '0.00'
           };
-          ws3[`G${excelRow}`] = {
+          ws3[`E${excelRow}`] = {
             t: 's',
-            f: `IF(F${excelRow}="","",IF(F${excelRow}<=$F$3,"PASS","FAIL"))`
+            f: `IF(D${excelRow}="","",IF(D${excelRow}<=$D$3,"PASS","FAIL"))`
           };
         });
 
-        ws3['!cols'] = [
-          { wch: 10 },
-          { wch: 10 },
-          { wch: 16 },
-          { wch: 18 },
-          { wch: 18 },
-          { wch: 18 },
-          { wch: 14 }
-        ];
+        ws3['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, ws3, 'OPM_Measurement');
 
-        // ---------------------------------------------------------------------
         // SHEET 4: Daftar_Lampiran_Foto
-        // ---------------------------------------------------------------------
         const kmzNote = document.getElementById('kmzCaption').value.trim();
         const kmzHasImg = document.getElementById('kmz-upload-box').classList.contains('has-image') ? 'Terlampir di PDF' : 'Belum diunggah';
 
@@ -1723,16 +2296,9 @@
         });
 
         const ws4 = XLSX.utils.aoa_to_sheet(ws4Data);
-        ws4['!cols'] = [
-          { wch: 6 },
-          { wch: 22 },
-          { wch: 32 },
-          { wch: 20 },
-          { wch: 48 }
-        ];
+        ws4['!cols'] = [{ wch: 6 }, { wch: 22 }, { wch: 32 }, { wch: 20 }, { wch: 48 }];
         XLSX.utils.book_append_sheet(wb, ws4, 'Daftar_Lampiran_Foto');
 
-        // Generate clean filename based on Segment or Project Name
         const rawName = segmentName || projName || 'PT_Sandi_Prayitno_Sentosa_x_RAIA_GRID';
         const safeName = rawName.replace(/[^a-zA-Z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '');
         const fileName = `ATP_${safeName}.xlsx`;
@@ -1745,14 +2311,43 @@
       }
     }
 
-    // Populate initial layout on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      initialOtdrRows.forEach(r => addOtdrRow(r));
-      addOtdrPhotoCard('1. Trace OTDR — Core 01');
-      addOtdrPhotoCard('2. Trace OTDR — Core 02');
-      initialOpmRows.forEach(m => addOpmRow(m));
-      initialOpmPhotos.forEach(op => addOpmPhotoCard(op));
-      initialFieldPhotos.forEach(f => addPhotoCard(f));
+    // Initialize Application & Load Last Active Project from IndexedDB
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Attach global input/change listeners for automatic saving
+      document.addEventListener('input', (e) => {
+        if (e.target.closest('.a4-page')) triggerAutoSave();
+      });
+      document.addEventListener('change', (e) => {
+        if (e.target.closest('.a4-page')) triggerAutoSave();
+      });
+
+      try {
+        const allProjects = await dbGetAllProjects();
+        const activeId = await dbGetActiveId();
+        let targetProject = null;
+
+        if (activeId) {
+          targetProject = allProjects.find(p => p.id === activeId) || null;
+        }
+        if (!targetProject && allProjects.length > 0) {
+          targetProject = allProjects[0];
+        }
+
+        if (targetProject) {
+          applyStateToForm(targetProject);
+          document.getElementById('projectCountBadge').textContent = allProjects.length;
+        } else {
+          await createNewBlankProject();
+        }
+      } catch (err) {
+        console.error('DB Init fallback:', err);
+        initialOtdrRows.forEach(r => addOtdrRow(r));
+        addOtdrPhotoCard('1. Trace OTDR — Core 01');
+        addOtdrPhotoCard('2. Trace OTDR — Core 02');
+        initialOpmRows.forEach(m => addOpmRow(m));
+        initialOpmPhotos.forEach(op => addOpmPhotoCard(op));
+        initialFieldPhotos.forEach(f => addPhotoCard(f));
+      }
     });
   </script>
 </body>
